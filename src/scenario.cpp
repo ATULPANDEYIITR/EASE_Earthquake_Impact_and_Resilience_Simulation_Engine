@@ -1,5 +1,6 @@
 #include "ease/scenario.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <set>
@@ -21,6 +22,10 @@ std::string trim(const std::string& value) {
 
 double parseDouble(const std::string& value, const std::string& key,
                    const std::string& source, std::size_t line) {
+    if (value.empty() || value.find_first_of(" \t\r\n") != std::string::npos) {
+        throw std::runtime_error(source + ":" + std::to_string(line) +
+                                 ": invalid numeric value for '" + key + "'");
+    }
     std::size_t consumed = 0;
     try {
         const double parsed = std::stod(value, &consumed);
@@ -36,7 +41,9 @@ double parseDouble(const std::string& value, const std::string& key,
 
 std::uint64_t parseUnsigned(const std::string& value, const std::string& key,
                             const std::string& source, std::size_t line) {
-    if (value.empty() || value.front() == '-') {
+    if (value.empty() || !std::all_of(value.begin(), value.end(), [](char character) {
+            return character >= '0' && character <= '9';
+        })) {
         throw std::runtime_error(source + ":" + std::to_string(line) +
                                  ": invalid non-negative integer for '" + key + "'");
     }
@@ -63,6 +70,10 @@ Scenario loadScenario(std::istream& input, const std::string& source_name) {
 
     while (std::getline(input, line_text)) {
         ++line_number;
+        if (line_text.size() > 4096) {
+            throw std::runtime_error(source_name + ":" + std::to_string(line_number) +
+                                     ": line exceeds the 4096-byte scenario limit");
+        }
         const auto comment = line_text.find('#');
         if (comment != std::string::npos) {
             line_text.erase(comment);

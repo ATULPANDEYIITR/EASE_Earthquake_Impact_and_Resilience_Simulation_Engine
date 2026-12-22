@@ -143,7 +143,7 @@ Results simulate(const Scenario& scenario) {
     const double severe_or_worse = results.damage.severe + results.damage.collapse;
 
     results.expected_damaged_buildings = building_total * damaged_fraction;
-    results.expected_uninhabitable_buildings = building_total * severe_or_worse;
+    results.expected_severe_or_collapsed_buildings = building_total * severe_or_worse;
     results.expected_critical_facilities_severe_or_worse =
         building_total * scenario.critical_facility_fraction * severe_or_worse;
 
@@ -183,7 +183,7 @@ std::string renderText(const Scenario& scenario, const Results& results) {
     output << "SIMULATION OUTPUTS\n";
     output << "  Screening PGA: " << results.peak_ground_acceleration_g << " g\n";
     output << "  Expected damaged buildings: " << results.expected_damaged_buildings << "\n";
-    output << "  Expected severe/collapsed buildings: " << results.expected_uninhabitable_buildings << "\n";
+    output << "  Expected severe/collapsed buildings: " << results.expected_severe_or_collapsed_buildings << "\n";
     output << "  Expected critical facilities severe/collapsed: "
            << results.expected_critical_facilities_severe_or_worse << "\n";
     output << "  Potentially affected occupants (planning indicator): "
@@ -230,7 +230,14 @@ std::string renderJson(const Scenario& scenario, const Results& results) {
     output << "      \"collapse\": " << results.damage.collapse * 100.0 << "\n";
     output << "    },\n";
     output << "    \"expected_damaged_buildings\": " << results.expected_damaged_buildings << ",\n";
-    output << "    \"expected_uninhabitable_buildings\": " << results.expected_uninhabitable_buildings << ",\n";
+    output << "    \"expected_buildings_by_damage_state\": {\n";
+    output << "      \"no_damage\": " << scenario.building_count * results.damage.no_damage << ",\n";
+    output << "      \"slight\": " << scenario.building_count * results.damage.slight << ",\n";
+    output << "      \"moderate\": " << scenario.building_count * results.damage.moderate << ",\n";
+    output << "      \"severe\": " << scenario.building_count * results.damage.severe << ",\n";
+    output << "      \"collapse\": " << scenario.building_count * results.damage.collapse << "\n";
+    output << "    },\n";
+    output << "    \"expected_severe_or_collapsed_buildings\": " << results.expected_severe_or_collapsed_buildings << ",\n";
     output << "    \"expected_critical_facilities_severe_or_worse\": "
            << results.expected_critical_facilities_severe_or_worse << ",\n";
     output << "    \"potentially_affected_occupants_planning_indicator\": "

@@ -4,6 +4,17 @@ project(EASE VERSION 1.0.0 DESCRIPTION "Earthquake impact and resilience scenari
 
 include(CTest)
 
+set(CMAKE_CXX_EXTENSIONS OFF)
+option(EASE_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+if(EASE_ENABLE_SANITIZERS)
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
+        add_link_options(-fsanitize=address,undefined)
+    else()
+        message(FATAL_ERROR "EASE_ENABLE_SANITIZERS requires GCC or Clang")
+    endif()
+endif()
+
 add_library(ease_core
     src/scenario.cpp
     src/simulation.cpp

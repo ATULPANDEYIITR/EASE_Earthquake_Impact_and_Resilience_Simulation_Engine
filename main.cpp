@@ -1,6 +1,7 @@
 #include "ease/scenario.hpp"
 #include "ease/simulation.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -97,6 +98,9 @@ Options parseArguments(int argc, char* argv[]) {
 }
 
 double parseDouble(const std::string& value, const std::string& field) {
+    if (value.empty() || value.find_first_of(" \t\r\n") != std::string::npos) {
+        throw std::invalid_argument("invalid numeric value for " + field);
+    }
     std::size_t consumed = 0;
     try {
         const double parsed = std::stod(value, &consumed);
@@ -110,7 +114,9 @@ double parseDouble(const std::string& value, const std::string& field) {
 }
 
 std::uint64_t parseUnsigned(const std::string& value, const std::string& field) {
-    if (value.empty() || value.front() == '-') {
+    if (value.empty() || !std::all_of(value.begin(), value.end(), [](char character) {
+            return character >= '0' && character <= '9';
+        })) {
         throw std::invalid_argument("invalid non-negative integer for " + field);
     }
     std::size_t consumed = 0;
@@ -166,7 +172,10 @@ int main(int argc, char* argv[]) {
             std::error_code output_error;
             const auto input_path = std::filesystem::weakly_canonical(options.input_path, input_error);
             const auto output_path = std::filesystem::weakly_canonical(options.output_path, output_error);
-            if (!input_error && !output_error && input_path == output_path) {
+            std::error_code equivalent_error;
+            const bool same_file = std::filesystem::equivalent(
+                options.input_path, options.output_path, equivalent_error);
+            if (same_file || (!input_error && !output_error && input_path == output_path)) {
                 throw std::invalid_argument("output path must not overwrite the input scenario file");
             }
         }

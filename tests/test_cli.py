@@ -44,6 +44,24 @@ class EaseCliTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("unknown option", result.stderr)
 
+    def test_negative_integer_override_is_rejected(self):
+        result = self.run_cli("--population", "-1")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("non-negative integer", result.stderr)
+
+    def test_non_finite_float_override_is_rejected(self):
+        result = self.run_cli("--magnitude", "nan")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("invalid numeric value", result.stderr)
+
+    def test_version_and_help(self):
+        version = self.run_cli("--version")
+        self.assertEqual(version.returncode, 0)
+        self.assertIn("EASE 1.0.0", version.stdout)
+        help_result = self.run_cli("--help")
+        self.assertEqual(help_result.returncode, 0)
+        self.assertIn("--magnitude", help_result.stdout)
+
     def test_json_escapes_scenario_names(self):
         with tempfile.TemporaryDirectory() as directory:
             scenario_path = pathlib.Path(directory) / "quoted.scenario"

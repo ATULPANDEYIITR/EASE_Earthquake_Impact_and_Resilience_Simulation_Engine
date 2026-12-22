@@ -33,7 +33,7 @@ struct Results {
     double peak_ground_acceleration_g = 0.0;
     DamageDistribution damage;
     double expected_damaged_buildings = 0.0;
-    double expected_uninhabitable_buildings = 0.0;
+    double expected_severe_or_collapsed_buildings = 0.0;
     double expected_critical_facilities_severe_or_worse = 0.0;
     double potentially_affected_occupants = 0.0;
     double structural_damage_index_percent = 0.0;

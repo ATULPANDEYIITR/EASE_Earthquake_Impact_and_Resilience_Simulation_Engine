@@ -104,6 +104,60 @@ void testInvalidScenarioRejected() {
     require(rejected, "out-of-range magnitude must be rejected");
 }
 
+
+void testExpectedBuildingCountsAreBoundedAndConsistent() {
+    ease::Scenario scenario;
+    const auto result = ease::simulate(scenario);
+    const double damaged = result.expected_damaged_buildings;
+    const double severe = result.expected_severe_or_collapsed_buildings;
+    require(damaged >= 0.0 && damaged <= static_cast<double>(scenario.building_count),
+            "expected damaged buildings must remain within stock size");
+    require(severe >= 0.0 && severe <= damaged,
+            "severe/collapsed buildings must be a subset of damaged buildings");
+    require(result.expected_critical_facilities_severe_or_worse <= severe,
+            "critical facilities cannot exceed all severe/collapsed buildings");
+    require(result.potentially_affected_occupants >= 0.0 &&
+            result.potentially_affected_occupants <= static_cast<double>(scenario.population),
+            "occupant planning indicator must remain within population");
+    const double state_total = static_cast<double>(scenario.building_count) *
+        (result.damage.no_damage + result.damage.slight + result.damage.moderate +
+         result.damage.severe + result.damage.collapse);
+    require(std::abs(state_total - static_cast<double>(scenario.building_count)) < 1e-7,
+            "expected damage-state counts must sum to total building stock");
+}
+
+void testMalformedScenarioNumbersAreRejected() {
+    const auto rejected = [](const std::string& input_text) {
+        try {
+            std::istringstream input(input_text);
+            (void)ease::loadScenario(input, "invalid.scenario");
+        } catch (const std::exception&) {
+            return true;
+        }
+        return false;
+    };
+    require(rejected("magnitude = NaN\n"), "NaN must be rejected");
+    require(rejected("population = -1\n"), "negative population must be rejected");
+    require(rejected("population = 1.5\n"), "fractional population must be rejected");
+    require(rejected("population = 18446744073709551616\n"),
+            "overflowing population must be rejected");
+    require(rejected("magnitude = 6 .5\n"), "malformed numeric whitespace must be rejected");
+}
+
+void testOversizedScenarioLineIsRejected() {
+    std::string input_text = "scenario_name = ";
+    input_text.append(5000, 'A');
+    input_text.push_back('\n');
+    bool rejected = false;
+    try {
+        std::istringstream input(input_text);
+        (void)ease::loadScenario(input, "large.scenario");
+    } catch (const std::runtime_error&) {
+        rejected = true;
+    }
+    require(rejected, "scenario lines above 4096 bytes must be rejected");
+}
+
 void testUnknownAndDuplicateScenarioKeysRejected() {
     bool unknown_rejected = false;
     try {
@@ -136,6 +190,9 @@ int main() {
         testZeroPopulationProducesZeroOccupantIndicator();
         testScenarioParsingAndValidation();
         testInvalidScenarioRejected();
+        testExpectedBuildingCountsAreBoundedAndConsistent();
+        testMalformedScenarioNumbersAreRejected();
+        testOversizedScenarioLineIsRejected();
         testUnknownAndDuplicateScenarioKeysRejected();
         std::cout << "All EASE unit tests passed.\n";
         return 0;
