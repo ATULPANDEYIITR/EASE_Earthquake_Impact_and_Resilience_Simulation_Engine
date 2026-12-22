@@ -9,15 +9,22 @@
 - [x] Provide deterministic text and JSON output with a stable, documented schema.
 - [x] Add unit and CLI integration tests for core calculations, validation, and error paths.
 - [x] Provide a synthetic example, complete README, changelog, security guidance, and environment template.
-- [x] Add continuous integration for Ubuntu and Windows plus an Ubuntu sanitizer job.
+- [x] Add continuous integration for Ubuntu, Windows, and macOS plus an Ubuntu sanitizer job.
+- [x] Add package extraction and executable smoke tests to CI.
+- [x] Add tag-triggered release workflow and weekly GitHub Actions dependency updates.
+- [x] Add main-branch CI concurrency so superseded runs are cancelled.
 - [x] Run fresh CMake configure/build/test cycles with GCC 14.2 and Clang 17; both CTest targets passed on each compiler.
-- [x] Confirm GitHub Actions passed on Ubuntu, Windows, and sanitizer jobs for the implementation and packaging commits.
-- [x] Build and upload ZIP packages for Ubuntu and Windows through GitHub Actions.
+- [x] Confirm GitHub Actions passed on Ubuntu, Windows, and sanitizer jobs for the latest release-automation commit.
+- [ ] Complete the macOS runner check; GitHub has left macos-latest queued without assigning a runner.
+- [x] Build and upload ZIP packages for Ubuntu and Windows through GitHub Actions; package extraction and --version smoke tests passed.
+- [ ] Complete the macOS package build and smoke test when GitHub assigns a runner.
 - [x] Correct the severe/collapsed building label, add damage-state building counts and include model assumptions in JSON output.
 - [x] Harden integer parsing, numeric whitespace checks, scenario line limits, and input/output same-file protection.
 - [x] Review the final default-branch files and commit history; no secrets or trailing whitespace detected.
-- [ ] Run the README procedure from a fresh Git clone (blocked: outbound DNS in the execution environment cannot resolve github.com).
-- [ ] Create a Git release tag (blocked: no tag or release creation operation is exposed by the connected GitHub tools).
+- [x] Verify clean GitHub-hosted checkouts using the README configure/build/test/package steps on Ubuntu and Windows; the runner checkout is fresh for every workflow execution.
+- [ ] Run a manual local git clone from this execution environment (blocked: outbound DNS cannot resolve github.com).
+- [x] Add automated GitHub Release publishing for version tags matching v*.
+- [ ] Create and push v1.0.0 (blocked: no tag/ref creation or release-write operation is exposed by the connected GitHub tools).
 
 ## Prioritized milestones
 

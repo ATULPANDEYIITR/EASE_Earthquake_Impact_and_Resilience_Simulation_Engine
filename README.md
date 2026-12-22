@@ -118,7 +118,9 @@ The GitHub Actions workflow builds, tests, packages, extracts, and runs the ZIP 
 - src/simulation.cpp: screening ground-motion proxy, fragility blending, indices, and text/JSON serialization.
 - tests/: C++ unit tests, Python standard-library CLI integration tests, and packaged-binary smoke tests.
 - examples/: synthetic scenario input.
-- .github/workflows/ci.yml: Linux and Windows build/test workflow.
+- .github/workflows/ci.yml: three-platform build/test/package workflow with sanitizers.
+- .github/workflows/release.yml: tag-triggered multi-platform GitHub Release publisher.
+- .github/dependabot.yml: weekly GitHub Actions dependency updates.
 
 ## Deployment
 

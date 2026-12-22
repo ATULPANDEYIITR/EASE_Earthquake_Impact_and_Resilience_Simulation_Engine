@@ -5,52 +5,50 @@
 - Default branch: main.
 - Starting commit: bd54250acc4d0c0ace08938a2735aa4efec32159 (Initialize project structure).
 - Starting repository contained only .gitignore, CMakeLists.txt, README.md, main.cpp, and main.py; README and both entry points were initialization stubs.
-- No GitHub issues or pull requests were found.
-- No test suite, CI workflow, dependency manifest, scenario data, or deployment configuration existed.
+- No GitHub issues or pull requests existed at the initial review.
 - GitHub repository metadata confirmed admin and push permissions.
 - Preserved the exact baseline commit on branch backup-before-agent -> bd54250acc4d0c0ace08938a2735aa4efec32159.
-- The connected GitHub actions do not expose a tag or release creation operation.
-- A fresh git clone was attempted but the execution environment could not resolve github.com. Repository writes were made through the connected GitHub Git API; GitHub Actions ran checkout/build/test on the committed source.
 
 ## Decisions
 
-- Keep C++17/CMake as the product implementation because the repository declared C++ and already included a CMake executable.
-- Remove the unused Python initialization entry point. Python is used only for standard-library CLI integration tests.
-- Use a transparent, scenario-level model with synthetic assumptions. It is not a substitute for validated hazard models, engineering assessments, or official emergency information.
-- Do not estimate casualties, fatalities, injuries, real-world losses, or building habitability.
-- Treat EASE as a local CLI product. No server, hosting provider, or deployment target exists in the repository.
+- Keep C++17/CMake as the product implementation.
+- Python is used only for standard-library CLI and package smoke tests.
+- Keep the earthquake model explicitly illustrative; do not imply operational hazard, casualty, loss, safety, or habitability prediction.
+- Treat EASE as a local CLI product. No server, hosting provider, or web deployment target exists.
+- Release automation is triggered by a pushed version tag. The available GitHub connection cannot create tags or releases directly.
 
 ## Completed
 
-- [x] Repository access verified; baseline backup branch created.
-- [x] Original README, source, CMake configuration, files, issues, pull requests, and commit history inspected.
-- [x] C++17 simulation core, strict scenario parser, CLI, tests, and documentation implemented.
-- [x] Output terminology corrected: severe/collapsed building counts are no longer labelled as uninhabitable.
-- [x] JSON now reports expected building counts by damage state and the equation/threshold/weight assumptions used by the model.
-- [x] Numeric parsing rejects negative/fractional population values, overflow, non-finite values, and malformed numeric whitespace.
-- [x] Scenario parser rejects lines over 4096 bytes.
-- [x] Input/output overwrite protection checks canonical paths and filesystem-equivalent files.
-- [x] GCC 14.2 clean configure/build and CTest: 2/2 targets passed in the earlier clean build.
-- [x] Clang 17 clean configure/build and CTest: 2/2 targets passed in the earlier clean build.
-- [x] GitHub Actions run 51084452579 passed: Ubuntu, Windows, and AddressSanitizer/UndefinedBehaviorSanitizer.
-- [x] CPack ZIP/TGZ packaging added; GitHub Actions run 51084706020 passed: Ubuntu, Windows, and sanitizer jobs. Both Ubuntu and Windows ZIP artifacts uploaded successfully.
-- [x] README, CHANGELOG, PLAN, PROGRESS, SECURITY, .env.example, .gitignore, and CI updated.
+- [x] C++17 simulator, strict scenario parser, CLI, text/JSON output, synthetic example and documentation.
+- [x] Corrected severe/collapsed building output terminology.
+- [x] Added expected building counts by damage state and model parameter metadata to JSON.
+- [x] Added numeric validation, same-file protection, UTF-8 validation, UTF-8 BOM support, 4096-byte line cap, and 65536-byte total scenario-file cap.
+- [x] Added regression tests for malformed numbers, file-size boundaries, UTF-8, BOM, output bounds, and JSON output.
+- [x] Added ZIP/TGZ packaging and CI package extraction/--version smoke tests.
+- [x] Added Ubuntu, Windows, and macOS CI matrix plus Ubuntu ASan/UBSan test job.
+- [x] Added main-branch CI concurrency cancellation for superseded runs.
+- [x] Added weekly Dependabot updates for GitHub Actions.
+- [x] Added tag-triggered GitHub Release workflow using the built-in GITHUB_TOKEN; no manual release token is stored.
+- [x] GitHub Actions passed Ubuntu, Windows, and sanitizer jobs for the latest release-automation commit 6b778a4826ff946bb04b4593950039b979dec825.
+- [x] Package smoke tests passed on Ubuntu and Windows for the latest commit. MacOS job remains queued, waiting for runner assignment.
+- [x] Dependabot opened PR #1 (upload-artifact v4 to v7) and PR #2 (checkout v4 to v7). Their Ubuntu, Windows, and sanitizer checks passed; macOS jobs remain queued. PRs are intentionally not merged until the remaining checks finish.
 - [x] Secret-pattern and trailing-whitespace review completed without findings.
-- [x] Core implementation commit: f88b2c8016fb674dc588a054c6b5bba1975ac28a.
-- [x] Documentation/CI commit: 99f012b9dd4dd34e219254139648f11332bb90ff.
-- [x] Progress/verification commit: d48bd742a25f3f1733bbea8c9d0da7d5ad5bfd66.
-- [x] Model and input hardening commit: 293fae4a8c3917a2485a3400bb502d7f27343ec7.
-- [x] Packaging and model metadata commit: 2d7cb5c674175b7581535fcf4170c8724fc554ea.
+- [x] Backup branch remains unchanged: backup-before-agent -> bd54250acc4d0c0ace08938a2735aa4efec32159.
 
 ## Remaining / blocked
 
-- [ ] Fresh-clone verification from this execution environment: blocked because outbound DNS cannot resolve github.com. GitHub Actions independently performed checkout and full builds/tests on Linux and Windows.
-- [ ] Git release tag and GitHub Release: blocked because the connected GitHub tools expose no tag/release creation operation. The backup branch preserves the exact starting commit.
-- [ ] No web deployment: EASE is a local C++ CLI and no service/deployment target is configured.
+- [ ] Complete macOS CI and package smoke test when a macos-latest runner is assigned.
+- [ ] Review and merge Dependabot PRs after all required CI jobs finish.
+- [ ] Create and push v1.0.0, then verify the automated GitHub Release. The connected GitHub tools expose no tag/ref creation or release-write operation.
+- [ ] Manual local git clone is blocked because outbound DNS in this execution environment cannot resolve github.com. Fresh GitHub Actions checkouts have been built and tested on Ubuntu and Windows.
+- [ ] No web deployment: EASE is a local C++ CLI.
 
 ## Latest verified repository state
 
-- Latest verified main commit before this documentation update: 2d7cb5c674175b7581535fcf4170c8724fc554ea.
-- Final verified workflow run: https://github.com/ATULPANDEYIITR/EASE_Earthquake_Impact_and_Resilience_Simulation_Engine/actions/runs/51084706020
-- Uploaded artifacts: ease-ubuntu-latest-release and ease-windows-latest-release.
-- No paid services, new secrets, external runtime services, or environment variables are required.
+- Latest main commit before this progress update: 6b778a4826ff946bb04b4593950039b979dec825.
+- Current release workflow: .github/workflows/release.yml (enabled).
+- Current CI workflow: .github/workflows/ci.yml.
+- Current automation: .github/dependabot.yml.
+- Latest CI workflow: https://github.com/ATULPANDEYIITR/EASE_Earthquake_Impact_and_Resilience_Simulation_Engine/actions/workflows/ci.yml
+- Latest release workflow is configured but has not been triggered because no version tag exists.
+- No paid services, new stored secrets, runtime services, or environment variables are required.
