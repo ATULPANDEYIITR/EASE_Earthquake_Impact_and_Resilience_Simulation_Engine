@@ -11,6 +11,38 @@
 namespace ease {
 namespace {
 
+constexpr std::size_t kMaximumScenarioLineBytes = 4096;
+constexpr std::size_t kMaximumScenarioFileBytes = 65536;
+
+bool readBoundedLine(std::istream& input, std::string& line,
+                     std::size_t& total_bytes, const std::string& source,
+                     std::size_t next_line_number) {
+    line.clear();
+    char character = '\0';
+    bool read_anything = false;
+
+    while (input.get(character)) {
+        read_anything = true;
+        if (total_bytes >= kMaximumScenarioFileBytes) {
+            throw std::runtime_error(source + ": scenario file exceeds the 65536-byte limit");
+        }
+        ++total_bytes;
+        if (character == '\n') {
+            return true;
+        }
+        if (line.size() >= kMaximumScenarioLineBytes) {
+            throw std::runtime_error(source + ":" + std::to_string(next_line_number) +
+                                     ": line exceeds the 4096-byte scenario limit");
+        }
+        line.push_back(character);
+    }
+
+    if (input.bad()) {
+        throw std::runtime_error("could not read scenario file: " + source);
+    }
+    return read_anything;
+}
+
 std::string trim(const std::string& value) {
     const auto first = value.find_first_not_of(" \t\r\n");
     if (first == std::string::npos) {
@@ -67,12 +99,12 @@ Scenario loadScenario(std::istream& input, const std::string& source_name) {
     std::set<std::string> seen;
     std::string line_text;
     std::size_t line_number = 0;
+    std::size_t total_bytes = 0;
 
-    while (std::getline(input, line_text)) {
+    while (readBoundedLine(input, line_text, total_bytes, source_name, line_number + 1)) {
         ++line_number;
-        if (line_text.size() > 4096) {
-            throw std::runtime_error(source_name + ":" + std::to_string(line_number) +
-                                     ": line exceeds the 4096-byte scenario limit");
+        if (line_number == 1 && line_text.compare(0, 3, "\xEF\xBB\xBF") == 0) {
+            line_text.erase(0, 3);
         }
         const auto comment = line_text.find('#');
         if (comment != std::string::npos) {

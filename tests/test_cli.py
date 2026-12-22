@@ -31,6 +31,8 @@ class EaseCliTests(unittest.TestCase):
         self.assertAlmostEqual(sum(state_counts.values()), document["inputs"]["building_count"], delta=0.01)
         self.assertIn("expected_severe_or_collapsed_buildings", document["results"])
         self.assertNotIn("expected_uninhabitable_buildings", document["results"])
+        self.assertIn("weighted_occupant_exposure_indicator_people_equivalent", document["results"])
+        self.assertIn("not a headcount", document["model_assumptions"]["occupant_exposure_indicator"])
 
     def test_cli_overrides_scenario_file(self):
         scenario = pathlib.Path(__file__).parent.parent / "examples" / "illustrative_urban.scenario"

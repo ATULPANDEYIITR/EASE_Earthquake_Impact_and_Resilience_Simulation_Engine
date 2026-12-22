@@ -78,7 +78,7 @@ void testZeroPopulationProducesZeroOccupantIndicator() {
     ease::Scenario scenario;
     scenario.population = 0;
     const auto result = ease::simulate(scenario);
-    require(result.potentially_affected_occupants == 0.0,
+    require(result.weighted_occupant_exposure_indicator == 0.0,
             "zero population should produce zero affected-occupant indicator");
 }
 
@@ -116,8 +116,8 @@ void testExpectedBuildingCountsAreBoundedAndConsistent() {
             "severe/collapsed buildings must be a subset of damaged buildings");
     require(result.expected_critical_facilities_severe_or_worse <= severe,
             "critical facilities cannot exceed all severe/collapsed buildings");
-    require(result.potentially_affected_occupants >= 0.0 &&
-            result.potentially_affected_occupants <= static_cast<double>(scenario.population),
+    require(result.weighted_occupant_exposure_indicator >= 0.0 &&
+            result.weighted_occupant_exposure_indicator <= static_cast<double>(scenario.population),
             "occupant planning indicator must remain within population");
     const double state_total = static_cast<double>(scenario.building_count) *
         (result.damage.no_damage + result.damage.slight + result.damage.moderate +
@@ -158,6 +158,51 @@ void testOversizedScenarioLineIsRejected() {
     require(rejected, "scenario lines above 4096 bytes must be rejected");
 }
 
+
+void testUtf8ScenarioNamesAndBomHandling() {
+    std::istringstream valid("\xEF\xBB\xBF" "scenario_name = भूकम्प परीक्षण\n");
+    const auto scenario = ease::loadScenario(valid, "utf8.scenario");
+    require(scenario.name == "भूकम्प परीक्षण", "UTF-8 BOM and Unicode scenario name should parse");
+
+    std::string invalid_text = "scenario_name = Invalid ";
+    invalid_text.push_back(static_cast<char>(0xFF));
+    invalid_text.push_back('\n');
+    bool rejected = false;
+    try {
+        std::istringstream invalid(invalid_text);
+        (void)ease::loadScenario(invalid, "invalid-utf8.scenario");
+    } catch (const std::invalid_argument&) {
+        rejected = true;
+    }
+    require(rejected, "malformed UTF-8 scenario name must be rejected");
+
+    ease::Scenario control;
+    control.name = "Bad\nName";
+    rejected = false;
+    try {
+        ease::validateScenario(control);
+    } catch (const std::invalid_argument&) {
+        rejected = true;
+    }
+    require(rejected, "control characters in scenario names must be rejected");
+}
+
+void testScenarioFileTotalSizeIsBounded() {
+    std::string input_text;
+    for (int index = 0; index < 17; ++index) {
+        input_text.append(4095, ' ');
+        input_text.push_back('\n');
+    }
+    bool rejected = false;
+    try {
+        std::istringstream input(input_text);
+        (void)ease::loadScenario(input, "oversized.scenario");
+    } catch (const std::runtime_error&) {
+        rejected = true;
+    }
+    require(rejected, "scenario files above 65536 bytes must be rejected");
+}
+
 void testUnknownAndDuplicateScenarioKeysRejected() {
     bool unknown_rejected = false;
     try {
@@ -193,6 +238,8 @@ int main() {
         testExpectedBuildingCountsAreBoundedAndConsistent();
         testMalformedScenarioNumbersAreRejected();
         testOversizedScenarioLineIsRejected();
+        testUtf8ScenarioNamesAndBomHandling();
+        testScenarioFileTotalSizeIsBounded();
         testUnknownAndDuplicateScenarioKeysRejected();
         std::cout << "All EASE unit tests passed.\n";
         return 0;

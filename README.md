@@ -60,7 +60,7 @@ The output directory must already exist. Use ease --help for the full option lis
 
 ## Scenario configuration
 
-Scenario files are UTF-8 plain-text files with one key = value entry per line. Each line is limited to 4096 bytes. Blank lines and lines beginning with # are ignored. Unknown keys, duplicate keys, malformed values, non-finite numbers, and out-of-range values are rejected. Command-line parameters override values loaded from a scenario file.
+Scenario files are UTF-8 plain-text files with one key = value entry per line. Each line is limited to 4096 bytes and the complete file is limited to 65536 bytes. A UTF-8 byte-order mark at the start of a file is accepted. Scenario names must be valid UTF-8 and contain no control characters; the 120-byte limit applies to the encoded name. Blank lines and lines beginning with # are ignored. Unknown keys, duplicate keys, malformed values, non-finite numbers, and out-of-range values are rejected. Command-line parameters override values loaded from a scenario file.
 
 | Key | Meaning | Allowed range |
 |---|---|---:|
@@ -85,7 +85,7 @@ The engine first calculates a simplified screening peak ground acceleration (PGA
 
 The engine then applies lognormal exceedance curves with logarithmic standard deviation 0.60 and illustrative median PGA thresholds of 0.05 g (slight), 0.12 g (moderate), 0.25 g (severe), and 0.45 g (collapse). Two assumed vulnerability profiles shift these medians by exp((0.5 - v) × 0.9), where v is 0.25 for the stronger-stock group and 0.80 for the vulnerable-stock group. The user-supplied vulnerable-building fraction blends the two distributions. Expected counts by damage state are the resulting probabilities multiplied by building_count. These constants are explicit assumptions for sensitivity demonstrations only.
 
-The JSON report includes expected building counts for each damage state; their sum equals the scenario building count. The severe/collapsed count is labelled as such and is not called an uninhabitable count because habitability requires additional engineering and functional criteria.
+The JSON report includes expected building counts for each damage state; their sum equals the scenario building count. The severe/collapsed count is labelled as such and is not called an uninhabitable count because habitability requires additional engineering and functional criteria. The occupant output is a weighted people-equivalent exposure indicator, not a headcount, injury estimate, fatality estimate, or estimate of people requiring assistance. Its damage-state weights are included in the JSON model assumptions.
 
 The structural damage index is a weighted summary of the damage-state distribution. The resilience score combines the preparedness index, response-capacity index, and the complement of that structural damage index. It is a comparative scenario score, not a measured resilience standard.
 

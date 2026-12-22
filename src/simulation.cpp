@@ -57,6 +57,53 @@ DamageDistribution blend(const DamageDistribution& strong,
     return result;
 }
 
+bool isValidUtf8(const std::string& value) {
+    std::size_t index = 0;
+    while (index < value.size()) {
+        const auto lead = static_cast<unsigned char>(value[index]);
+        if (lead <= 0x7F) {
+            if (lead < 0x20 || lead == 0x7F) {
+                return false;
+            }
+            ++index;
+            continue;
+        }
+
+        std::size_t length = 0;
+        unsigned char second_min = 0x80;
+        unsigned char second_max = 0xBF;
+        if (lead >= 0xC2 && lead <= 0xDF) {
+            length = 2;
+        } else if (lead >= 0xE0 && lead <= 0xEF) {
+            length = 3;
+            if (lead == 0xE0) second_min = 0xA0;
+            if (lead == 0xED) second_max = 0x9F;
+        } else if (lead >= 0xF0 && lead <= 0xF4) {
+            length = 4;
+            if (lead == 0xF0) second_min = 0x90;
+            if (lead == 0xF4) second_max = 0x8F;
+        } else {
+            return false;
+        }
+
+        if (index + length > value.size()) {
+            return false;
+        }
+        const auto second = static_cast<unsigned char>(value[index + 1]);
+        if (second < second_min || second > second_max) {
+            return false;
+        }
+        for (std::size_t offset = 2; offset < length; ++offset) {
+            const auto continuation = static_cast<unsigned char>(value[index + offset]);
+            if (continuation < 0x80 || continuation > 0xBF) {
+                return false;
+            }
+        }
+        index += length;
+    }
+    return true;
+}
+
 std::string jsonEscape(const std::string& value) {
     std::ostringstream escaped;
     for (const unsigned char character : value) {
@@ -85,7 +132,10 @@ std::string jsonEscape(const std::string& value) {
 
 void validateScenario(const Scenario& scenario) {
     if (scenario.name.empty() || scenario.name.size() > 120) {
-        throw std::invalid_argument("scenario_name must contain 1 to 120 characters");
+        throw std::invalid_argument("scenario_name must contain 1 to 120 UTF-8 bytes");
+    }
+    if (!isValidUtf8(scenario.name)) {
+        throw std::invalid_argument("scenario_name must be valid UTF-8 without control characters");
     }
     if (!std::isfinite(scenario.magnitude) || scenario.magnitude < 3.0 || scenario.magnitude > 9.5) {
         throw std::invalid_argument("magnitude must be between 3.0 and 9.5");
@@ -151,7 +201,7 @@ Results simulate(const Scenario& scenario) {
                                     0.40 * results.damage.moderate +
                                     0.80 * results.damage.severe +
                                     results.damage.collapse;
-    results.potentially_affected_occupants = std::min(
+    results.weighted_occupant_exposure_indicator = std::min(
         population_total, population_total * scenario.occupancy_rate * occupancy_weight);
 
     const double structural_index = 0.05 * results.damage.slight +
@@ -186,8 +236,8 @@ std::string renderText(const Scenario& scenario, const Results& results) {
     output << "  Expected severe/collapsed buildings: " << results.expected_severe_or_collapsed_buildings << "\n";
     output << "  Expected critical facilities severe/collapsed: "
            << results.expected_critical_facilities_severe_or_worse << "\n";
-    output << "  Potentially affected occupants (planning indicator): "
-           << results.potentially_affected_occupants << "\n";
+    output << "  Weighted occupant exposure indicator (people-equivalent, not a headcount): "
+           << results.weighted_occupant_exposure_indicator << "\n";
     output << "  Structural damage index: " << results.structural_damage_index_percent << "%\n";
     output << "  Scenario resilience score: " << results.resilience_score << " / 100\n\n";
     output << "DAMAGE DISTRIBUTION (% of building stock)\n";
@@ -230,6 +280,8 @@ std::string renderJson(const Scenario& scenario, const Results& results) {
     output << "    },\n";
     output << "    \"vulnerability_profile_parameters\": {\"strong_stock\": 0.25, \"vulnerable_stock\": 0.80},\n";
     output << "    \"vulnerability_median_shift\": \"exp((0.5 - vulnerability_parameter) * 0.9)\",\n";
+    output << "    \"occupant_exposure_damage_weights\": {\"slight\": 0.15, \"moderate\": 0.40, \"severe\": 0.80, \"collapse\": 1.0},\n";
+    output << "    \"occupant_exposure_indicator\": \"population * occupancy_rate * weighted damage-state share; not a headcount or casualty estimate\",\n";
     output << "    \"structural_damage_index_weights\": {\"slight\": 0.05, \"moderate\": 0.25, \"severe\": 0.65, \"collapse\": 1.0},\n";
     output << "    \"resilience_score_weights\": {\"preparedness\": 0.30, \"response_capacity\": 0.30, \"remaining_structural_condition\": 0.40}\n";
     output << "  },\n";
@@ -253,8 +305,8 @@ std::string renderJson(const Scenario& scenario, const Results& results) {
     output << "    \"expected_severe_or_collapsed_buildings\": " << results.expected_severe_or_collapsed_buildings << ",\n";
     output << "    \"expected_critical_facilities_severe_or_worse\": "
            << results.expected_critical_facilities_severe_or_worse << ",\n";
-    output << "    \"potentially_affected_occupants_planning_indicator\": "
-           << results.potentially_affected_occupants << ",\n";
+    output << "    \"weighted_occupant_exposure_indicator_people_equivalent\": "
+           << results.weighted_occupant_exposure_indicator << ",\n";
     output << "    \"structural_damage_index_percent\": "
            << results.structural_damage_index_percent << ",\n";
     output << "    \"resilience_score_0_to_100\": " << results.resilience_score << "\n";
