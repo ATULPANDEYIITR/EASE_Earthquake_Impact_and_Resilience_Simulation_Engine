@@ -64,7 +64,7 @@ Scenario files are UTF-8 plain-text files with one key = value entry per line. E
 
 | Key | Meaning | Allowed range |
 |---|---|---:|
-| scenario_name | Human-readable scenario label | 1–120 characters |
+| scenario_name | Human-readable scenario label | 1–120 UTF-8 bytes |
 | magnitude | Earthquake magnitude | 3.0–9.5 |
 | depth_km | Hypocentral depth | 0–700 km |
 | distance_km | Source-to-site distance | 0–1000 km |
@@ -106,9 +106,9 @@ cmake --build build-sanitized --parallel
 ctest --test-dir build-sanitized --output-on-failure
 ```
 
-The C++ unit suite verifies probability normalization, monotonic response to magnitude and vulnerability, resilience-index behavior, bounded building/occupant counts, malformed and oversized scenario input, duplicate/unknown keys, and scenario parsing. When Python 3 is available, CTest also runs CLI integration tests for JSON validity and model metadata, damage-state count consistency, scenario overrides, negative and non-finite numeric input, help/version output, JSON escaping, overwrite protection, and output-file writing.
+The C++ unit suite verifies probability normalization, monotonic response to magnitude and vulnerability, resilience-index behavior, bounded building/occupant counts, malformed UTF-8, bounded scenario input, duplicate/unknown keys, and scenario parsing. When Python 3 is available, CTest also runs CLI integration tests for JSON validity and model metadata, damage-state count consistency, scenario overrides, negative and non-finite numeric input, help/version output, JSON escaping, overwrite protection, and output-file writing. The CI pipeline also extracts each generated ZIP package and runs the packaged executable's version check.
 
-The GitHub Actions workflow builds, tests, packages, and uploads ZIP artifacts for Ubuntu and Windows. It also runs an AddressSanitizer/UndefinedBehaviorSanitizer test job on Ubuntu. See the [latest workflow run](https://github.com/ATULPANDEYIITR/EASE_Earthquake_Impact_and_Resilience_Simulation_Engine/actions/runs/51084706020) for the downloadable platform packages.
+The GitHub Actions workflow builds, tests, packages, and uploads ZIP artifacts for Ubuntu, Windows, and macOS. It also runs an AddressSanitizer/UndefinedBehaviorSanitizer test job on Ubuntu. See the [latest workflow run](https://github.com/ATULPANDEYIITR/EASE_Earthquake_Impact_and_Resilience_Simulation_Engine/actions/runs/51084706020) for the downloadable platform packages.
 
 ## Architecture
 
@@ -116,7 +116,7 @@ The GitHub Actions workflow builds, tests, packages, and uploads ZIP artifacts f
 - include/ease/: public scenario and simulation interfaces.
 - src/scenario.cpp: strict key/value scenario parser.
 - src/simulation.cpp: screening ground-motion proxy, fragility blending, indices, and text/JSON serialization.
-- tests/: C++ unit tests and Python standard-library CLI integration tests.
+- tests/: C++ unit tests, Python standard-library CLI integration tests, and packaged-binary smoke tests.
 - examples/: synthetic scenario input.
 - .github/workflows/ci.yml: Linux and Windows build/test workflow.
 
