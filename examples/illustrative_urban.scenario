@@ -1,0 +1,13 @@
+# Synthetic teaching example only. Values are not measured data for a real city.
+scenario_name = Synthetic Urban Planning Example
+magnitude = 6.5
+depth_km = 10
+distance_km = 20
+population = 100000
+building_count = 20000
+vulnerable_building_fraction = 0.35
+site_amplification = 1.0
+preparedness_index = 0.55
+response_capacity_index = 0.60
+occupancy_rate = 0.60
+critical_facility_fraction = 0.02
