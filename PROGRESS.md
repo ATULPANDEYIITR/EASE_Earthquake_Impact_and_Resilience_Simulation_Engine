@@ -46,10 +46,11 @@
 ## Latest verified repository state
 
 - Latest main commit before this progress update: 65ffcf28309bea0eef33ee872fe7684ff8fa2eb6 (both dependency PRs merged).
-- Post-merge CI run: 51091255588 (pending at the time of this progress update).
+- Post-merge CI run 51091255588 passed: Ubuntu, Windows, and AddressSanitizer/UndefinedBehaviorSanitizer; both ZIP packages were uploaded and smoke-tested.
 - Current release workflow: .github/workflows/release.yml (enabled).
 - Current CI workflow: .github/workflows/ci.yml.
 - Current automation: .github/dependabot.yml.
+- Latest verified CI run: https://github.com/ATULPANDEYIITR/EASE_Earthquake_Impact_and_Resilience_Simulation_Engine/actions/runs/51091255588
 - Latest CI workflow: https://github.com/ATULPANDEYIITR/EASE_Earthquake_Impact_and_Resilience_Simulation_Engine/actions/workflows/ci.yml
 - Latest release workflow is configured but has not been triggered because no version tag exists.
 - No paid services, new stored secrets, runtime services, or environment variables are required.
