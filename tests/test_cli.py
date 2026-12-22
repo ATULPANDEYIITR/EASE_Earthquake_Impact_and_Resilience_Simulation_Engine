@@ -24,8 +24,13 @@ class EaseCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         document = json.loads(result.stdout)
         self.assertIn("peak_ground_acceleration_g", document["results"])
+        self.assertIn("pga_equation", document["model_assumptions"])
         self.assertEqual(set(document["results"]["damage_distribution_percent"]),
                          {"no_damage", "slight", "moderate", "severe", "collapse"})
+        state_counts = document["results"]["expected_buildings_by_damage_state"]
+        self.assertAlmostEqual(sum(state_counts.values()), document["inputs"]["building_count"], delta=0.01)
+        self.assertIn("expected_severe_or_collapsed_buildings", document["results"])
+        self.assertNotIn("expected_uninhabitable_buildings", document["results"])
 
     def test_cli_overrides_scenario_file(self):
         scenario = pathlib.Path(__file__).parent.parent / "examples" / "illustrative_urban.scenario"

@@ -120,7 +120,13 @@ The C++ unit suite verifies probability normalization, monotonic response to mag
 
 ## Deployment
 
-EASE is a local command-line tool and has no server component or external service dependency. Build the release executable using the commands above, copy the executable to the target machine, and distribute the scenario files separately. Use a compiler/runtime supported by the target platform. No secrets or environment variables are required. For repeatable deployments, build from a tagged source revision in a clean environment and retain the compiler and CMake versions with the results.
+EASE is a local command-line tool and has no server component or external service dependency. Build the release executable using the commands above. To create a distributable archive containing the executable and project documentation, run:
+
+```bash
+cmake --build build --config Release --target package
+```
+
+CPack writes ZIP and TGZ archives in the build directory. Extract the archive on the target machine and run the executable from its bin directory. Distribute scenario files separately. Use a compiler/runtime supported by the target platform. No secrets or environment variables are required. For repeatable deployments, build from a recorded source commit in a clean environment and retain the compiler and CMake versions with the results.
 
 ## Troubleshooting
 
