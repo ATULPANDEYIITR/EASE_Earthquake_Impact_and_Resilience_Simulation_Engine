@@ -9,15 +9,13 @@
 - [x] Provide deterministic text and JSON output with a stable, documented schema.
 - [x] Add unit and CLI integration tests for core calculations, validation, and error paths.
 - [x] Provide a synthetic example, complete README, changelog, security guidance, and environment template.
-- [x] Add continuous integration for Ubuntu, Windows, and macOS plus an Ubuntu sanitizer job.
+- [x] Add continuous integration for Ubuntu and Windows plus an Ubuntu sanitizer job.
 - [x] Add package extraction and executable smoke tests to CI.
 - [x] Add tag-triggered release workflow and weekly GitHub Actions dependency updates.
 - [x] Add main-branch CI concurrency so superseded runs are cancelled.
 - [x] Run fresh CMake configure/build/test cycles with GCC 14.2 and Clang 17; both CTest targets passed on each compiler.
 - [x] Confirm GitHub Actions passed on Ubuntu, Windows, and sanitizer jobs for the latest release-automation commit.
-- [ ] Complete the macOS runner check; GitHub has left macos-latest queued without assigning a runner.
 - [x] Build and upload ZIP packages for Ubuntu and Windows through GitHub Actions; package extraction and --version smoke tests passed.
-- [ ] Complete the macOS package build and smoke test when GitHub assigns a runner.
 - [x] Correct the severe/collapsed building label, add damage-state building counts and include model assumptions in JSON output.
 - [x] Harden integer parsing, numeric whitespace checks, scenario line limits, and input/output same-file protection.
 - [x] Review the final default-branch files and commit history; no secrets or trailing whitespace detected.

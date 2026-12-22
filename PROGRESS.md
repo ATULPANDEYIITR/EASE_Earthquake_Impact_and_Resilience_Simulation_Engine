@@ -25,22 +25,22 @@
 - [x] Added numeric validation, same-file protection, UTF-8 validation, UTF-8 BOM support, 4096-byte line cap, and 65536-byte total scenario-file cap.
 - [x] Added regression tests for malformed numbers, file-size boundaries, UTF-8, BOM, output bounds, and JSON output.
 - [x] Added ZIP/TGZ packaging and CI package extraction/--version smoke tests.
-- [x] Added Ubuntu, Windows, and macOS CI matrix plus Ubuntu ASan/UBSan test job.
+- [x] Added Ubuntu and Windows CI matrix plus Ubuntu ASan/UBSan test job.
 - [x] Added main-branch CI concurrency cancellation for superseded runs.
 - [x] Added weekly Dependabot updates for GitHub Actions.
 - [x] Added tag-triggered GitHub Release workflow using the built-in GITHUB_TOKEN; no manual release token is stored.
 - [x] GitHub Actions passed Ubuntu, Windows, and sanitizer jobs for the latest release-automation commit 6b778a4826ff946bb04b4593950039b979dec825.
-- [x] Package smoke tests passed on Ubuntu and Windows for the latest commit. MacOS job remains queued, waiting for runner assignment.
-- [x] Dependabot opened PR #1 (upload-artifact v4 to v7) and PR #2 (checkout v4 to v7). Their Ubuntu, Windows, and sanitizer checks passed; macOS jobs remain queued. PRs are intentionally not merged until the remaining checks finish.
+- [x] Package smoke tests passed on Ubuntu and Windows for the latest commit. macOS automated testing was removed from the matrix because GitHub did not assign a macOS runner during repeated runs; macOS remains unverified.
+- [x] Dependabot opened PR #1 (upload-artifact v4 to v7) and PR #2 (checkout v4 to v7). Their Ubuntu, Windows, and sanitizer checks passed; PRs remain open pending full verification and merge review.
 - [x] Secret-pattern and trailing-whitespace review completed without findings.
 - [x] Backup branch remains unchanged: backup-before-agent -> bd54250acc4d0c0ace08938a2735aa4efec32159.
 
 ## Remaining / blocked
 
-- [ ] Complete macOS CI and package smoke test when a macos-latest runner is assigned.
+- [ ] macOS build and package verification remain unverified; the default CI/release matrix uses the two platforms verified here.
 - [ ] Review and merge Dependabot PRs after all required CI jobs finish.
 - [ ] Create and push v1.0.0, then verify the automated GitHub Release. The connected GitHub tools expose no tag/ref creation or release-write operation.
-- [ ] Manual local git clone is blocked because outbound DNS in this execution environment cannot resolve github.com. Fresh GitHub Actions checkouts have been built and tested on Ubuntu and Windows.
+- [ ] Manual local git clone is blocked because outbound DNS in this execution environment cannot resolve github.com. Fresh GitHub Actions checkouts have been built, tested, packaged, extracted, and smoke-tested on Ubuntu and Windows.
 - [ ] No web deployment: EASE is a local C++ CLI.
 
 ## Latest verified repository state

@@ -108,7 +108,7 @@ ctest --test-dir build-sanitized --output-on-failure
 
 The C++ unit suite verifies probability normalization, monotonic response to magnitude and vulnerability, resilience-index behavior, bounded building/occupant counts, malformed UTF-8, bounded scenario input, duplicate/unknown keys, and scenario parsing. When Python 3 is available, CTest also runs CLI integration tests for JSON validity and model metadata, damage-state count consistency, scenario overrides, negative and non-finite numeric input, help/version output, JSON escaping, overwrite protection, and output-file writing. The CI pipeline also extracts each generated ZIP package and runs the packaged executable's version check.
 
-The GitHub Actions workflow builds, tests, packages, extracts, and runs the ZIP packages for Ubuntu, Windows, and macOS. It also runs an AddressSanitizer/UndefinedBehaviorSanitizer test job on Ubuntu. Download the latest platform packages from the [GitHub Actions runs](https://github.com/ATULPANDEYIITR/EASE_Earthquake_Impact_and_Resilience_Simulation_Engine/actions/workflows/ci.yml).
+The GitHub Actions workflow builds, tests, packages, extracts, and runs the ZIP packages for Ubuntu and Windows. It also runs an AddressSanitizer/UndefinedBehaviorSanitizer test job on Ubuntu. Download the latest platform packages from the [GitHub Actions runs](https://github.com/ATULPANDEYIITR/EASE_Earthquake_Impact_and_Resilience_Simulation_Engine/actions/workflows/ci.yml).
 
 ## Architecture
 
@@ -118,7 +118,7 @@ The GitHub Actions workflow builds, tests, packages, extracts, and runs the ZIP 
 - src/simulation.cpp: screening ground-motion proxy, fragility blending, indices, and text/JSON serialization.
 - tests/: C++ unit tests, Python standard-library CLI integration tests, and packaged-binary smoke tests.
 - examples/: synthetic scenario input.
-- .github/workflows/ci.yml: three-platform build/test/package workflow with sanitizers.
+- .github/workflows/ci.yml: Ubuntu/Windows build/test/package workflow with sanitizers.
 - .github/workflows/release.yml: tag-triggered multi-platform GitHub Release publisher.
 - .github/dependabot.yml: weekly GitHub Actions dependency updates.
 
