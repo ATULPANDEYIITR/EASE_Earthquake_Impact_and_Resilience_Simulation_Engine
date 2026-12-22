@@ -108,7 +108,7 @@ ctest --test-dir build-sanitized --output-on-failure
 
 The C++ unit suite verifies probability normalization, monotonic response to magnitude and vulnerability, resilience-index behavior, bounded building/occupant counts, malformed UTF-8, bounded scenario input, duplicate/unknown keys, and scenario parsing. When Python 3 is available, CTest also runs CLI integration tests for JSON validity and model metadata, damage-state count consistency, scenario overrides, negative and non-finite numeric input, help/version output, JSON escaping, overwrite protection, and output-file writing. The CI pipeline also extracts each generated ZIP package and runs the packaged executable's version check.
 
-The GitHub Actions workflow builds, tests, packages, and uploads ZIP artifacts for Ubuntu, Windows, and macOS. It also runs an AddressSanitizer/UndefinedBehaviorSanitizer test job on Ubuntu. See the [latest workflow run](https://github.com/ATULPANDEYIITR/EASE_Earthquake_Impact_and_Resilience_Simulation_Engine/actions/runs/51084706020) for the downloadable platform packages.
+The GitHub Actions workflow builds, tests, packages, extracts, and runs the ZIP packages for Ubuntu, Windows, and macOS. It also runs an AddressSanitizer/UndefinedBehaviorSanitizer test job on Ubuntu. Download the latest platform packages from the [GitHub Actions runs](https://github.com/ATULPANDEYIITR/EASE_Earthquake_Impact_and_Resilience_Simulation_Engine/actions/workflows/ci.yml).
 
 ## Architecture
 
@@ -129,6 +129,8 @@ cmake --build build --config Release --target package
 ```
 
 CPack writes ZIP and TGZ archives in the build directory. Extract the archive on the target machine and run the executable from its bin directory. Distribute scenario files separately. Use a compiler/runtime supported by the target platform. No secrets or environment variables are required. For repeatable deployments, build from a recorded source commit in a clean environment and retain the compiler and CMake versions with the results.
+
+Pushing a version tag matching v* triggers the release workflow. It rebuilds and tests all three platforms, verifies each packaged executable, and publishes the ZIP files as GitHub Release assets using the workflow's built-in token. No manually stored release token is needed.
 
 ## Troubleshooting
 

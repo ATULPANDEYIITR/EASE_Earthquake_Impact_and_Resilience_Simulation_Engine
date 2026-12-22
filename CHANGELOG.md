@@ -15,6 +15,9 @@ All notable changes to EASE are documented here.
 - ZIP/TGZ CPack packaging and CI-published Windows/Linux ZIP artifacts.
 - Optional AddressSanitizer and UndefinedBehaviorSanitizer support.
 - Additional regression tests for numeric parsing, bounded outputs, file size limits, and same-file protection.
+- UTF-8 validation and byte-order-mark support for scenario names, with bounded streaming scenario-file reads.
+- Three-platform CI with extracted-package smoke tests and weekly GitHub Actions update checks.
+- Tag-triggered GitHub Release automation for Windows, Linux, and macOS binaries.
 
 ### Notes
 
