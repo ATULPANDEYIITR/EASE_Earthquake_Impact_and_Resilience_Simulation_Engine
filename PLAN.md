@@ -10,6 +10,7 @@
 - [x] Add unit and CLI integration tests for core calculations, validation, and error paths.
 - [x] Provide a synthetic example, complete README, changelog, security guidance, and environment template.
 - [x] Add continuous integration for Ubuntu and Windows plus an Ubuntu sanitizer job.
+- [x] Upgrade GitHub Actions checkout and artifact upload dependencies to v7; both Dependabot PRs passed Ubuntu, Windows, and sanitizer checks before merge.
 - [x] Add package extraction and executable smoke tests to CI.
 - [x] Add tag-triggered release workflow and weekly GitHub Actions dependency updates.
 - [x] Add main-branch CI concurrency so superseded runs are cancelled.

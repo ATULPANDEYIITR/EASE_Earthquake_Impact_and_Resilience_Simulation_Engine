@@ -18,6 +18,7 @@ All notable changes to EASE are documented here.
 - UTF-8 validation and byte-order-mark support for scenario names, with bounded streaming scenario-file reads.
 - Ubuntu/Windows CI with extracted-package smoke tests, Ubuntu sanitizers, and weekly GitHub Actions update checks.
 - Tag-triggered GitHub Release automation for Windows and Linux binaries.
+- Updated actions/checkout and actions/upload-artifact to v7 after successful Ubuntu, Windows, and sanitizer CI on both dependency PRs.
 
 ### Notes
 

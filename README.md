@@ -120,7 +120,7 @@ The GitHub Actions workflow builds, tests, packages, extracts, and runs the ZIP 
 - examples/: synthetic scenario input.
 - .github/workflows/ci.yml: Ubuntu/Windows build/test/package workflow with sanitizers.
 - .github/workflows/release.yml: tag-triggered multi-platform GitHub Release publisher.
-- .github/dependabot.yml: weekly GitHub Actions dependency updates.
+- .github/dependabot.yml: weekly GitHub Actions dependency updates; checkout and artifact upload actions are pinned to v7.
 
 ## Deployment
 
