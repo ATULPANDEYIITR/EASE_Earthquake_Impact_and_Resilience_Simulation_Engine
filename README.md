@@ -106,7 +106,9 @@ cmake --build build-sanitized --parallel
 ctest --test-dir build-sanitized --output-on-failure
 ```
 
-The C++ unit suite verifies probability normalization, monotonic response to magnitude and vulnerability, resilience-index behavior, validation, and scenario parsing. When Python 3 is available, CTest also runs CLI integration tests for JSON validity, scenario overrides, invalid input handling, unknown arguments, JSON escaping, overwrite protection, and output-file writing.
+The C++ unit suite verifies probability normalization, monotonic response to magnitude and vulnerability, resilience-index behavior, bounded building/occupant counts, malformed and oversized scenario input, duplicate/unknown keys, and scenario parsing. When Python 3 is available, CTest also runs CLI integration tests for JSON validity and model metadata, damage-state count consistency, scenario overrides, negative and non-finite numeric input, help/version output, JSON escaping, overwrite protection, and output-file writing.
+
+The GitHub Actions workflow builds, tests, packages, and uploads ZIP artifacts for Ubuntu and Windows. It also runs an AddressSanitizer/UndefinedBehaviorSanitizer test job on Ubuntu. See the [latest workflow run](https://github.com/ATULPANDEYIITR/EASE_Earthquake_Impact_and_Resilience_Simulation_Engine/actions/runs/51084706020) for the downloadable platform packages.
 
 ## Architecture
 

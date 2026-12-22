@@ -11,6 +11,10 @@ All notable changes to EASE are documented here.
 - Damage-state distribution, planning indicators, and comparative resilience score.
 - C++ unit tests and optional Python CLI integration tests.
 - Synthetic scenario, CI workflow, security policy, and complete project documentation.
+- Explicit model assumptions and expected building counts by damage state in JSON output.
+- ZIP/TGZ CPack packaging and CI-published Windows/Linux ZIP artifacts.
+- Optional AddressSanitizer and UndefinedBehaviorSanitizer support.
+- Additional regression tests for numeric parsing, bounded outputs, file size limits, and same-file protection.
 
 ### Notes
 

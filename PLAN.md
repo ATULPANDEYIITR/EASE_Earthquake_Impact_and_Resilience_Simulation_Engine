@@ -9,12 +9,15 @@
 - [x] Provide deterministic text and JSON output with a stable, documented schema.
 - [x] Add unit and CLI integration tests for core calculations, validation, and error paths.
 - [x] Provide a synthetic example, complete README, changelog, security guidance, and environment template.
-- [x] Add continuous integration for Ubuntu and Windows.
+- [x] Add continuous integration for Ubuntu and Windows plus an Ubuntu sanitizer job.
 - [x] Run fresh CMake configure/build/test cycles with GCC 14.2 and Clang 17; both CTest targets passed on each compiler.
-- [x] Confirm GitHub Actions passed on both Ubuntu and Windows for commit 99f012b9dd4dd34e219254139648f11332bb90ff.
+- [x] Confirm GitHub Actions passed on Ubuntu, Windows, and sanitizer jobs for the implementation and packaging commits.
+- [x] Build and upload ZIP packages for Ubuntu and Windows through GitHub Actions.
+- [x] Correct the severe/collapsed building label, add damage-state building counts and include model assumptions in JSON output.
+- [x] Harden integer parsing, numeric whitespace checks, scenario line limits, and input/output same-file protection.
 - [x] Review the final default-branch files and commit history; no secrets or trailing whitespace detected.
 - [ ] Run the README procedure from a fresh Git clone (blocked: outbound DNS in the execution environment cannot resolve github.com).
-- [ ] Create a Git release tag (blocked: the connected GitHub actions do not expose tag creation).
+- [ ] Create a Git release tag (blocked: no tag or release creation operation is exposed by the connected GitHub tools).
 
 ## Prioritized milestones
 
