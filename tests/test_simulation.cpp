@@ -160,9 +160,11 @@ void testOversizedScenarioLineIsRejected() {
 
 
 void testUtf8ScenarioNamesAndBomHandling() {
-    std::istringstream valid("\xEF\xBB\xBF" "scenario_name = भूकम्प परीक्षण\n");
+    const std::string unicode_name = u8"\u092D\u0942\u0915\u092E\u094D\u092A \u092A\u0930\u0940\u0915\u094D\u0937\u0923";
+    std::istringstream valid(std::string("\xEF\xBB\xBF") +
+                             "scenario_name = " + unicode_name + "\n");
     const auto scenario = ease::loadScenario(valid, "utf8.scenario");
-    require(scenario.name == "भूकम्प परीक्षण", "UTF-8 BOM and Unicode scenario name should parse");
+    require(scenario.name == unicode_name, "UTF-8 BOM and Unicode scenario name should parse");
 
     std::string invalid_text = "scenario_name = Invalid ";
     invalid_text.push_back(static_cast<char>(0xFF));
@@ -188,14 +190,22 @@ void testUtf8ScenarioNamesAndBomHandling() {
 }
 
 void testScenarioFileTotalSizeIsBounded() {
-    std::string input_text;
+    std::string exact_limit;
+    for (int index = 0; index < 16; ++index) {
+        exact_limit.append(4095, ' ');
+        exact_limit.push_back('\n');
+    }
+    std::istringstream exact_input(exact_limit);
+    (void)ease::loadScenario(exact_input, "exact-limit.scenario");
+
+    std::string oversized;
     for (int index = 0; index < 17; ++index) {
-        input_text.append(4095, ' ');
-        input_text.push_back('\n');
+        oversized.append(4095, ' ');
+        oversized.push_back('\n');
     }
     bool rejected = false;
     try {
-        std::istringstream input(input_text);
+        std::istringstream input(oversized);
         (void)ease::loadScenario(input, "oversized.scenario");
     } catch (const std::runtime_error&) {
         rejected = true;

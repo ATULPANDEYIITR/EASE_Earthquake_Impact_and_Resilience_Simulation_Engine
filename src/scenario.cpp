@@ -133,7 +133,7 @@ Scenario loadScenario(std::istream& input, const std::string& source_name) {
         if (key == "scenario_name") {
             if (value.size() > 120) {
                 throw std::runtime_error(source_name + ":" + std::to_string(line_number) +
-                                         ": scenario_name must be at most 120 characters");
+                                         ": scenario_name must be at most 120 UTF-8 bytes");
             }
             scenario.name = value;
         } else if (key == "magnitude") {
