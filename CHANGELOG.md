@@ -2,6 +2,13 @@
 
 All notable changes to EASE are documented here.
 
+## [Unreleased]
+
+### Added
+
+- Deterministic one-variable sensitivity sweeps with bounded validated inputs and CSV export.
+- Dedicated sensitivity unit/CLI integration coverage and packaged sensitivity-analysis documentation.
+
 ## [1.0.0] - 2026-12-22
 
 ### Added

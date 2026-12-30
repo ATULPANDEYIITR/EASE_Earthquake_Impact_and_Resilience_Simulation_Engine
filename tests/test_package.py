@@ -27,8 +27,16 @@ def main():
             raise SystemExit(
                 f"Expected one executable under bin/ in {archive.name}, found {len(binary_entries)}"
             )
-        if not any(pathlib.PurePosixPath(entry.filename).name == "README.md" for entry in entries):
-            raise SystemExit(f"README.md is missing from {archive.name}")
+        packaged_docs = {
+            pathlib.PurePosixPath(entry.filename).name for entry in entries
+        }
+        required_docs = {"README.md", "SENSITIVITY_ANALYSIS.md"}
+        missing_docs = required_docs - packaged_docs
+        if missing_docs:
+            raise SystemExit(
+                f"Required documentation is missing from {archive.name}: "
+                f"{', '.join(sorted(missing_docs))}"
+            )
 
         binary_entry = binary_entries[0]
         with tempfile.TemporaryDirectory(prefix="ease-package-smoke-") as directory:
