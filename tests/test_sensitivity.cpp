@@ -70,9 +70,11 @@ void testInvalidSweepInputsAreRejected() {
     requireInvalid(
         [&] { (void)ease::runSensitivity(scenario, "magnitude", 5.0, 7.0, 102); },
         "sweeps above the safety cap should be rejected");
+    ease::Scenario invalid_base = scenario;
+    invalid_base.magnitude = 10.0;
     requireInvalid(
-        [&] { (void)ease::runSensitivity(scenario, "magnitude", 5.0, 7.0, 3); },
-        "placeholder");
+        [&] { (void)ease::runSensitivity(invalid_base, "distance_km", 0.0, 10.0, 3); },
+        "invalid base scenario should be rejected");
 }
 
 void testCsvEscapingAndSpreadsheetFormulaProtection() {
