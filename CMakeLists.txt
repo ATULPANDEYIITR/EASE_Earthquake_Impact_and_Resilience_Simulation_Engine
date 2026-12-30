@@ -18,6 +18,7 @@ endif()
 add_library(ease_core
     src/scenario.cpp
     src/simulation.cpp
+    src/sensitivity.cpp
 )
 target_include_directories(ease_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_features(ease_core PUBLIC cxx_std_17)
@@ -43,6 +44,15 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME unit COMMAND ease_unit_tests)
 
+    add_executable(ease_sensitivity_tests tests/test_sensitivity.cpp)
+    target_link_libraries(ease_sensitivity_tests PRIVATE ease_core)
+    if(MSVC)
+        target_compile_options(ease_sensitivity_tests PRIVATE /W4 /permissive-)
+    else()
+        target_compile_options(ease_sensitivity_tests PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+    add_test(NAME sensitivity COMMAND ease_sensitivity_tests)
+
     find_package(Python3 COMPONENTS Interpreter QUIET)
     if(Python3_Interpreter_FOUND)
         add_test(
@@ -57,6 +67,8 @@ endif()
 include(GNUInstallDirs)
 install(TARGETS ease RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES README.md CHANGELOG.md SECURITY.md
+        DESTINATION ${CMAKE_INSTALL_DOCDIR})
+install(FILES docs/SENSITIVITY_ANALYSIS.md
         DESTINATION ${CMAKE_INSTALL_DOCDIR})
 
 set(CPACK_PACKAGE_NAME "EASE")

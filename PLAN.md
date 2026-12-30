@@ -24,6 +24,7 @@
 - [ ] Run a manual local git clone from this execution environment (blocked: outbound DNS cannot resolve github.com).
 - [x] Add automated GitHub Release publishing for version tags matching v*.
 - [ ] Create and push v1.0.0 (blocked: no tag/ref creation or release-write operation is exposed by the connected GitHub tools).
+- [x] Add deterministic one-variable sensitivity analysis with bounded input ranges, CSV export, spreadsheet-formula protection, and C++/CLI regression tests.
 
 ## Prioritized milestones
 
@@ -32,6 +33,7 @@
 3. **Quality:** add C++ unit tests and Python standard-library CLI integration tests; verify clean builds.
 4. **Delivery:** document assumptions and limitations, add CI, changelog, security policy, example scenario, and repository hygiene.
 5. **Release verification:** confirm the main branch and CI results; retain explicit blockers for fresh-clone verification and tag creation.
+6. **Scenario analysis:** add one-at-a-time parameter sweeps that export comparable output rows without changing the single-scenario simulation path.
 
 ## Scope decisions
 
