@@ -1,3 +1,4 @@
+import csv
 import json
 import pathlib
 import subprocess
@@ -60,6 +61,46 @@ class EaseCliTests(unittest.TestCase):
         result = self.run_cli("--magnitude", "nan")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("invalid numeric value", result.stderr)
+
+    def test_sensitivity_sweep_emits_ordered_csv(self):
+        result = self.run_cli(
+            "--input", str(pathlib.Path(__file__).parent.parent / "examples" / "illustrative_urban.scenario"),
+            "--sensitivity", "magnitude", "--from", "5.5", "--to", "7.5", "--steps", "3",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rows = list(csv.DictReader(result.stdout.splitlines()))
+        self.assertEqual(len(rows), 3)
+        self.assertEqual([float(row["parameter_value"]) for row in rows], [5.5, 6.5, 7.5])
+        self.assertTrue(all(row["parameter"] == "magnitude" for row in rows))
+        self.assertLess(float(rows[0]["peak_ground_acceleration_g"]),
+                        float(rows[2]["peak_ground_acceleration_g"]))
+
+    def test_sensitivity_csv_can_be_written_to_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output_path = pathlib.Path(directory) / "sensitivity.csv"
+            result = self.run_cli(
+                "--sensitivity", "preparedness_index", "--from", "0.2", "--to", "0.8",
+                "--steps", "4", "--output", str(output_path),
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            rows = list(csv.DictReader(output_path.read_text(encoding="utf-8").splitlines()))
+            self.assertEqual(len(rows), 4)
+            self.assertEqual(rows[0]["parameter"], "preparedness_index")
+
+    def test_sensitivity_requires_complete_and_bounded_arguments(self):
+        incomplete = self.run_cli("--sensitivity", "magnitude", "--from", "5", "--to", "7")
+        self.assertNotEqual(incomplete.returncode, 0)
+        self.assertIn("requires --from, --to, and --steps", incomplete.stderr)
+        too_few = self.run_cli(
+            "--sensitivity", "magnitude", "--from", "5", "--to", "7", "--steps", "1"
+        )
+        self.assertNotEqual(too_few.returncode, 0)
+        self.assertIn("between 2 and 101", too_few.stderr)
+        unknown = self.run_cli(
+            "--sensitivity", "unknown", "--from", "5", "--to", "7", "--steps", "3"
+        )
+        self.assertNotEqual(unknown.returncode, 0)
+        self.assertIn("unsupported sensitivity parameter", unknown.stderr)
 
     def test_version_and_help(self):
         version = self.run_cli("--version")

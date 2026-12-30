@@ -1,4 +1,5 @@
 #include "ease/scenario.hpp"
+#include "ease/sensitivity.hpp"
 #include "ease/simulation.hpp"
 
 #include <algorithm>
@@ -19,6 +20,11 @@ struct Options {
     std::string output_path;
     std::string format = "text";
     std::map<std::string, std::string> overrides;
+    std::string sensitivity_parameter;
+    std::string sensitivity_from;
+    std::string sensitivity_to;
+    std::string sensitivity_steps;
+    bool format_explicit = false;
 };
 
 void printUsage(std::ostream& output) {
@@ -28,6 +34,10 @@ void printUsage(std::ostream& output) {
            << "  --input FILE              Read a key=value scenario file\n"
            << "  --output FILE             Write results to a file instead of stdout\n"
            << "  --format FORMAT           Output format: text (default) or json\n"
+           << "  --sensitivity PARAM       Sweep one numeric parameter and write CSV\n"
+           << "  --from VALUE              First value in a sensitivity sweep\n"
+           << "  --to VALUE                Last value in a sensitivity sweep\n"
+           << "  --steps COUNT             Number of sweep points, 2 to 101\n"
            << "  --magnitude VALUE         Moment magnitude, 3.0 to 9.5\n"
            << "  --depth-km VALUE          Hypocentral depth, 0 to 700 km\n"
            << "  --distance-km VALUE       Source-to-site distance, 0 to 1000 km\n"
@@ -69,7 +79,8 @@ Options parseArguments(int argc, char* argv[]) {
             std::exit(0);
         }
         if (argument == "--input" || argument == "--output" || argument == "--format" ||
-            value_options.count(argument) != 0U) {
+            argument == "--sensitivity" || argument == "--from" || argument == "--to" ||
+            argument == "--steps" || value_options.count(argument) != 0U) {
             if (index + 1 >= argc) {
                 throw std::invalid_argument("missing value after " + argument);
             }
@@ -83,6 +94,15 @@ Options parseArguments(int argc, char* argv[]) {
                 options.output_path = value;
             } else if (argument == "--format") {
                 options.format = value;
+                options.format_explicit = true;
+            } else if (argument == "--sensitivity") {
+                options.sensitivity_parameter = value;
+            } else if (argument == "--from") {
+                options.sensitivity_from = value;
+            } else if (argument == "--to") {
+                options.sensitivity_to = value;
+            } else if (argument == "--steps") {
+                options.sensitivity_steps = value;
             } else {
                 options.overrides[value_options.at(argument)] = value;
             }
@@ -93,6 +113,21 @@ Options parseArguments(int argc, char* argv[]) {
 
     if (options.format != "text" && options.format != "json") {
         throw std::invalid_argument("format must be 'text' or 'json'");
+    }
+    const bool has_sensitivity = !options.sensitivity_parameter.empty();
+    const bool has_sensitivity_bounds = !options.sensitivity_from.empty() ||
+                                        !options.sensitivity_to.empty() ||
+                                        !options.sensitivity_steps.empty();
+    if (has_sensitivity) {
+        if (options.sensitivity_from.empty() || options.sensitivity_to.empty() ||
+            options.sensitivity_steps.empty()) {
+            throw std::invalid_argument("--sensitivity requires --from, --to, and --steps");
+        }
+        if (options.format_explicit) {
+            throw std::invalid_argument("--format cannot be combined with --sensitivity; sensitivity output is CSV");
+        }
+    } else if (has_sensitivity_bounds) {
+        throw std::invalid_argument("--from, --to, and --steps require --sensitivity");
     }
     return options;
 }
@@ -189,10 +224,25 @@ int main(int argc, char* argv[]) {
         }
         applyOverrides(scenario, options.overrides);
         ease::validateScenario(scenario);
-        const auto results = ease::simulate(scenario);
-        const std::string rendered = options.format == "json"
-            ? ease::renderJson(scenario, results)
-            : ease::renderText(scenario, results);
+        std::string rendered;
+        if (!options.sensitivity_parameter.empty()) {
+            const std::uint64_t steps = parseUnsigned(options.sensitivity_steps, "steps");
+            if (steps < 2 || steps > 101) {
+                throw std::invalid_argument("sensitivity steps must be between 2 and 101");
+            }
+            const auto points = ease::runSensitivity(
+                scenario, options.sensitivity_parameter,
+                parseDouble(options.sensitivity_from, "from"),
+                parseDouble(options.sensitivity_to, "to"),
+                static_cast<std::size_t>(steps));
+            rendered = ease::renderSensitivityCsv(
+                scenario, options.sensitivity_parameter, points);
+        } else {
+            const auto results = ease::simulate(scenario);
+            rendered = options.format == "json"
+                ? ease::renderJson(scenario, results)
+                : ease::renderText(scenario, results);
+        }
 
         if (options.output_path.empty()) {
             std::cout << rendered;
