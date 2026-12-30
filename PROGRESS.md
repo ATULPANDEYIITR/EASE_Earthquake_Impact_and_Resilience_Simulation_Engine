@@ -54,3 +54,31 @@
 - Latest CI workflow: https://github.com/ATULPANDEYIITR/EASE_Earthquake_Impact_and_Resilience_Simulation_Engine/actions/workflows/ci.yml
 - Latest release workflow is configured but has not been triggered because no version tag exists.
 - No paid services, new stored secrets, runtime services, or environment variables are required.
+
+
+## 2026-12-30 development: bounded sensitivity analysis
+
+### Completed
+
+- [x] Added a reusable C++17 one-variable sensitivity-analysis API for nine numeric scenario parameters.
+- [x] Added inclusive linear sweeps with descending-range support, endpoint validation, and a 2–101 point execution cap.
+- [x] Added CSV output with quoted text fields and spreadsheet-formula neutralization for scenario labels.
+- [x] Added CLI options `--sensitivity`, `--from`, `--to`, and `--steps`; preserved the existing single-scenario text/JSON path.
+- [x] Added dedicated C++ sensitivity tests and Python CLI regression tests for ordering, bounds, CSV output, invalid inputs, and output-file writing.
+- [x] Documented supported parameters and interpretation limits in README.md and docs/SENSITIVITY_ANALYSIS.md.
+- [x] Added the sensitivity guide to CPack archives and extended package smoke tests to require it.
+- [x] Updated CHANGELOG.md and PLAN.md.
+
+### Verified CI
+
+- Initial feature validation passed on Ubuntu, Windows, and AddressSanitizer/UndefinedBehaviorSanitizer: [run 52674989216](https://github.com/ATULPANDEYIITR/EASE_Earthquake_Impact_and_Resilience_Simulation_Engine/actions/runs/52674989216).
+- Final code and packaging validation passed on Ubuntu, Windows, and AddressSanitizer/UndefinedBehaviorSanitizer: [run 52675132660](https://github.com/ATULPANDEYIITR/EASE_Earthquake_Impact_and_Resilience_Simulation_Engine/actions/runs/52675132660).
+- Both final platform builds passed all three CTest targets; both ZIP packages passed extraction and executable smoke checks.
+
+### Review state
+
+- Development branch: `feature/sensitivity-analysis-2026-12-30`.
+- Pull request: [#4 - Add bounded sensitivity analysis and CSV export](https://github.com/ATULPANDEYIITR/EASE_Earthquake_Impact_and_Resilience_Simulation_Engine/pull/4).
+- Last verified code commit: `cbb991ef2cf1b6e2d69b5ca5aada88b5d7a3ff62`.
+- The default branch remains unchanged. The pull request is intentionally left open as a draft for review.
+- The new sensitivity capability inherits the illustrative model's limitations; it is not a validated seismic hazard, structural safety, loss, casualty, or emergency-response model.
